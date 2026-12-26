@@ -17,12 +17,13 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
       - name: Install NDK and CMake
         run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
       - name: Build debug APK
-        run: |
-          chmod +x gradlew 2>/dev/null || true
-          if [ -f gradlew ]; then ./gradlew --no-daemon assembleDebug; else echo "Gradle wrapper missing; use installed Gradle"; exit 1; fi
+        run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: matrix-debug-apk

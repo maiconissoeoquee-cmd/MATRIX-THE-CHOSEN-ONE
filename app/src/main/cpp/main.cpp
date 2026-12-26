@@ -5,6 +5,7 @@
 #include <android_native_app_glue.h>
 #include <algorithm>
 #include <cstdlib>
+#include "graphics/QualitySettings.h"
 
 #define LOG_TAG "MatrixChosenOne"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
@@ -17,6 +18,7 @@ struct Engine {
     int width = 0;
     int height = 0;
     bool ready = false;
+    matrix::GraphicsSettings graphics = matrix::settingsFor(matrix::GraphicsPreset::High);
 };
 
 static bool initDisplay(Engine& e, ANativeWindow* window) {
@@ -40,7 +42,8 @@ static bool initDisplay(Engine& e, ANativeWindow* window) {
     eglQuerySurface(e.display, e.surface, EGL_HEIGHT, &e.height);
     glViewport(0, 0, e.width, e.height);
     e.ready = true;
-    LOGI("OpenGL ES %s initialized (%dx%d)", glGetString(GL_VERSION), e.width, e.height);
+    LOGI("OpenGL ES %s initialized (%dx%d); preset=%d",
+         glGetString(GL_VERSION), e.width, e.height, static_cast<int>(e.graphics.preset));
     return true;
 }
 
@@ -77,7 +80,7 @@ void android_main(android_app* app) {
             if (app->destroyRequested) break;
         }
         if (engine.ready) {
-            // M0 renderer heartbeat. Scene rendering is introduced in M1/M2.
+            glViewport(0, 0, engine.width, engine.height);
             glClearColor(0.015f, 0.025f, 0.045f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
             eglSwapBuffers(engine.display, engine.surface);
